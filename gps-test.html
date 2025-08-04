@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌍 GPS 기반 AR 테스트</title>
+    
+    <!-- AR.js Location-based 라이브러리 -->
+    <script src="https://aframe.io/releases/1.4.0/aframe.min.js"></script>
+    <script src="https://raw.githack.com/AR-js-org/AR.js/master/three.js/build/ar-threex-location-only.js"></script>
+    <script src="https://raw.githack.com/AR-js-org/AR.js/master/aframe/build/aframe-ar.js"></script>
+    
+    <style>
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #000;
+        }
+        
+        .ui-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            z-index: 1000;
+            pointer-events: none;
+        }
+        
+        .info-panel {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            text-align: center;
+            pointer-events: auto;
+            max-width: 90vw;
+        }
+        
+        .status-panel {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            text-align: center;
+            pointer-events: auto;
+            max-width: 90vw;
+        }
+        
+        .debug-info {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            color: #00FF00;
+            padding: 10px;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 12px;
+            pointer-events: auto;
+        }
+        
+        .controls {
+            position: absolute;
+            top: 120px;
+            left: 50%;
+            transform: translateX(-50%);
+            pointer-events: auto;
+        }
+        
+        .control-btn {
+            background: #007AFF;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin: 5px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        
+        .control-btn:hover {
+            background: #0056CC;
+        }
+        
+        .control-btn.success {
+            background: #34C759;
+        }
+        
+        .control-btn.warning {
+            background: #FF9500;
+        }
+    </style>
+</head>
+<body>
+    <!-- AR Scene -->
+    <a-scene
+        vr-mode-ui="enabled: false"
+        renderer="logarithmicDepthBuffer: true; antialias: true; alpha: true"
+        embedded
+        arjs="sourceType: webcam; videoTexture: true; debugUIEnabled: false;"
+    >
+        <!-- GPS 카메라 -->
+        <a-camera 
+            id="gps-camera"
+            gps-new-camera="gpsMinDistance: 5"
+            rotation-reader
+        ></a-camera>
+        
+        <!-- 청주청원경찰서 부서별 GPS 위치 -->
+        <!-- 민원실 (본관 1층 왼쪽) -->
+        <a-box
+            id="civil-affairs"
+            color="#FF6B35"
+            scale="15 15 15"
+            position="0 8 0"
+            gps-new-entity-place="latitude: 36.6423; longitude: 127.4888"
+        >
+            <a-text
+                value="📋 민원실&#10;1층 왼쪽 복도 끝"
+                position="0 20 0"
+                align="center"
+                color="white"
+                scale="4 4 4"
+                look-at="[gps-new-camera]"
+            ></a-text>
+        </a-box>
+        
+        <!-- 교통과 (본관 1층 오른쪽) -->
+        <a-cylinder
+            id="traffic"
+            color="#007AFF"
+            radius="8"
+            height="15"
+            position="0 8 0"
+            gps-new-entity-place="latitude: 36.6423; longitude: 127.4892"
+        >
+            <a-text
+                value="🚗 교통과&#10;1층 오른쪽 복도"
+                position="0 20 0"
+                align="center"
+                color="white"
+                scale="4 4 4"
+                look-at="[gps-new-camera]"
+            ></a-text>
+        </a-cylinder>
+        
+        <!-- 수사과 (본관 2층 중앙) -->
+        <a-sphere
+            id="detective"
+            color="#34C759"
+            radius="8"
+            position="0 15 0"
+            gps-new-entity-place="latitude: 36.6425; longitude: 127.4890"
+        >
+            <a-text
+                value="🔍 수사과&#10;2층 엘리베이터 앞"
+                position="0 20 0"
+                align="center"
+                color="white"
+                scale="4 4 4"
+                look-at="[gps-new-camera]"
+            ></a-text>
+        </a-sphere>
+        
+        <!-- 경찰서 본관 (중앙 기준점) -->
+        <a-cone
+            id="main-building"
+            color="#FF9500"
+            radius-bottom="6"
+            radius-top="0"
+            height="20"
+            position="0 10 0"
+            gps-new-entity-place="latitude: 36.6424; longitude: 127.4890"
+        >
+            <a-text
+                value="🏛️ 청주청원경찰서&#10;본관"
+                position="0 25 0"
+                align="center"
+                color="white"
+                scale="5 5 5"
+                look-at="[gps-new-camera]"
+            ></a-text>
+        </a-cone>
+    </a-scene>
+    
+    <!-- UI 오버레이 -->
+    <div class="ui-overlay">
+        <!-- 상단 정보 -->
+        <div class="info-panel">
+            <h3>🌍 GPS 기반 AR 테스트</h3>
+            <p id="gps-status">GPS 신호 확인 중...</p>
+        </div>
+        
+        <!-- 컨트롤 버튼들 -->
+        <div class="controls">
+            <button class="control-btn" onclick="requestLocation()">📍 위치 요청</button>
+            <button class="control-btn" onclick="addTestMarker()">🎯 테스트 마커</button>
+            <button class="control-btn" onclick="toggleDebug()">🐛 디버그</button>
+        </div>
+        
+        <!-- 하단 상태 -->
+        <div class="status-panel">
+            <p id="distance-info">카메라를 주변으로 돌려보세요</p>
+            <p><small>청주청원경찰서 부서들이 주변에 표시됩니다</small></p>
+        </div>
+        
+        <!-- 디버그 정보 -->
+        <div class="debug-info" id="debug-info" style="display: none;">
+            <div>위도: <span id="debug-lat">-</span></div>
+            <div>경도: <span id="debug-lon">-</span></div>
+            <div>정확도: <span id="debug-accuracy">-</span>m</div>
+            <div>마지막 업데이트: <span id="debug-time">-</span></div>
+        </div>
+    </div>
+    
+    <script>
+        let debugMode = false;
+        let userPosition = null;
+        
+        // GPS 카메라 이벤트 리스너
+        document.addEventListener('DOMContentLoaded', function() {
+            const camera = document.querySelector('[gps-new-camera]');
+            const statusEl = document.getElementById('gps-status');
+            const distanceEl = document.getElementById('distance-info');
+            
+            // GPS 위치 업데이트 이벤트
+            camera.addEventListener('gps-camera-update-position', function(e) {
+                userPosition = e.detail.position;
+                
+                statusEl.textContent = '✅ GPS 신호 수신 중';
+                statusEl.style.color = '#34C759';
+                
+                if (debugMode) {
+                    updateDebugInfo(userPosition);
+                }
+                
+                // 거리 계산 및 표시
+                updateDistanceInfo();
+                
+                console.log('📍 GPS 위치 업데이트:', userPosition);
+            });
+            
+            // GPS 오류 처리
+            camera.addEventListener('gps-camera-error', function(e) {
+                statusEl.textContent = '❌ GPS 신호 오류';
+                statusEl.style.color = '#FF3B30';
+                console.error('GPS Error:', e);
+            });
+        });
+        
+        // 위치 권한 요청
+        function requestLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    function(position) {
+                        const lat = position.coords.latitude;
+                        const lon = position.coords.longitude;
+                        const accuracy = position.coords.accuracy;
+                        
+                        document.getElementById('gps-status').innerHTML = 
+                            `✅ 위치 확인됨<br><small>정확도: ${accuracy.toFixed(0)}m</small>`;
+                        
+                        console.log(`📍 현재 위치: ${lat}, ${lon} (±${accuracy}m)`);
+                    },
+                    function(error) {
+                        document.getElementById('gps-status').textContent = '❌ 위치 접근 거부됨';
+                        console.error('위치 오류:', error);
+                    }
+                );
+            } else {
+                document.getElementById('gps-status').textContent = '❌ GPS 지원 안됨';
+            }
+        }
+        
+        // 테스트 마커 추가
+        function addTestMarker() {
+            if (!userPosition) {
+                alert('GPS 위치를 먼저 확인해주세요!');
+                return;
+            }
+            
+            // 현재 위치 근처에 테스트 마커 추가
+            const testMarker = document.createElement('a-box');
+            testMarker.setAttribute('color', '#FF9500');
+            testMarker.setAttribute('scale', '5 5 5');
+            testMarker.setAttribute('position', '0 3 0');
+            testMarker.setAttribute('gps-new-entity-place', 
+                `latitude: ${userPosition.latitude + 0.0001}; longitude: ${userPosition.longitude + 0.0001}`);
+            
+            const text = document.createElement('a-text');
+            text.setAttribute('value', '🧪 테스트 마커');
+            text.setAttribute('position', '0 8 0');
+            text.setAttribute('align', 'center');
+            text.setAttribute('color', 'white');
+            text.setAttribute('scale', '2 2 2');
+            text.setAttribute('look-at', '[gps-new-camera]');
+            
+            testMarker.appendChild(text);
+            document.querySelector('a-scene').appendChild(testMarker);
+            
+            alert('🎯 테스트 마커가 추가되었습니다!');
+        }
+        
+        // 디버그 모드 토글
+        function toggleDebug() {
+            debugMode = !debugMode;
+            const debugPanel = document.getElementById('debug-info');
+            debugPanel.style.display = debugMode ? 'block' : 'none';
+            
+            if (debugMode && userPosition) {
+                updateDebugInfo(userPosition);
+            }
+        }
+        
+        // 디버그 정보 업데이트
+        function updateDebugInfo(position) {
+            document.getElementById('debug-lat').textContent = position.latitude.toFixed(6);
+            document.getElementById('debug-lon').textContent = position.longitude.toFixed(6);
+            document.getElementById('debug-accuracy').textContent = (position.accuracy || 0).toFixed(0);
+            document.getElementById('debug-time').textContent = new Date().toLocaleTimeString();
+        }
+        
+        // 거리 정보 업데이트
+        function updateDistanceInfo() {
+            if (!userPosition) return;
+            
+            // 청주청원경찰서 부서들의 GPS 좌표
+            const departments = [
+                { name: '민원실', lat: 36.6423, lon: 127.4888, floor: '1층 왼쪽' },
+                { name: '교통과', lat: 36.6423, lon: 127.4892, floor: '1층 오른쪽' },
+                { name: '수사과', lat: 36.6425, lon: 127.4890, floor: '2층 중앙' },
+                { name: '경찰서 본관', lat: 36.6424, lon: 127.4890, floor: '메인' }
+            ];
+            
+            let closestDept = null;
+            let minDistance = Infinity;
+            
+            departments.forEach(dept => {
+                const distance = calculateDistance(
+                    userPosition.latitude, userPosition.longitude,
+                    dept.lat, dept.lon
+                );
+                
+                if (distance < minDistance) {
+                    minDistance = distance;
+                    closestDept = dept;
+                }
+            });
+            
+            if (closestDept) {
+                document.getElementById('distance-info').innerHTML = 
+                    `📍 가장 가까운 부서: ${closestDept.name}<br><small>${minDistance.toFixed(0)}m 거리</small>`;
+            }
+        }
+        
+        // 두 GPS 좌표 간의 거리 계산 (Haversine 공식)
+        function calculateDistance(lat1, lon1, lat2, lon2) {
+            const R = 6371e3; // 지구 반지름 (m)
+            const φ1 = lat1 * Math.PI/180;
+            const φ2 = lat2 * Math.PI/180;
+            const Δφ = (lat2-lat1) * Math.PI/180;
+            const Δλ = (lon2-lon1) * Math.PI/180;
+            
+            const a = Math.sin(Δφ/2) * Math.sin(Δφ/2) +
+                      Math.cos(φ1) * Math.cos(φ2) *
+                      Math.sin(Δλ/2) * Math.sin(Δλ/2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+            
+            return R * c; // 거리 (m)
+        }
+        
+        // 페이지 로드 시 자동으로 위치 요청
+        window.addEventListener('load', function() {
+            setTimeout(requestLocation, 1000);
+        });
+        
+        console.log('🌍 GPS 기반 AR 시스템 로드 완료');
+    </script>
+</body>
+</html>

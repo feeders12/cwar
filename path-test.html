@@ -7,7 +7,7 @@
     
     <!-- AR.js 라이브러리 -->
     <script src="https://aframe.io/releases/1.4.0/aframe.min.js"></script>
-    <script src="https://raw.githack.com/AR-js-org/AR.js/master/aframe/build/aframe-ar.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/ar.js@2.2.2/aframe/build/aframe-ar.js"></script>
     
     <style>
         body {
@@ -59,6 +59,8 @@
         <button onclick="clearPath()">경로 지우기</button>
         <br>
         <button onclick="simulateWalk()">걷기 시뮬레이션</button>
+        <br>
+        <button onclick="testButton()" style="background: #34C759;">🧪 기능 테스트</button>
     </div>
     
     <!-- 정보 패널 -->
@@ -156,16 +158,27 @@
          * 경로 표시 함수
          */
         function showPath(destination) {
+            console.log(`🎯 showPath 호출: ${destination}`);
             clearPath();
             
             const pathData = buildingMap[destination];
-            if (!pathData) return;
+            if (!pathData) {
+                console.error(`❌ ${destination} 데이터 없음`);
+                return;
+            }
             
             currentPath = destination;
             const pathGroup = document.querySelector('#path-group');
             const statusEl = document.getElementById('status');
             
-            statusEl.textContent = `${destination}로 가는 길을 표시합니다`;
+            console.log(`📍 pathGroup:`, pathGroup);
+            console.log(`📍 statusEl:`, statusEl);
+            
+            if (statusEl) {
+                statusEl.textContent = `${destination}로 가는 길을 표시합니다`;
+                statusEl.style.color = '#FF6B35';
+                statusEl.style.fontWeight = 'bold';
+            }
             
             // 경로 라인 생성
             for (let i = 0; i < pathData.path.length - 1; i++) {
@@ -347,6 +360,27 @@
         });
         
         console.log('🧪 AR 경로 라인 테스트 시스템 준비 완료');
+        
+        /**
+         * 간단한 기능 테스트
+         */
+        function testButton() {
+            console.log('🧪 테스트 버튼 클릭됨!');
+            const statusEl = document.getElementById('status');
+            if (statusEl) {
+                statusEl.textContent = '🎉 JavaScript 정상 작동 중!';
+                statusEl.style.color = '#34C759';
+                statusEl.style.fontWeight = 'bold';
+                
+                setTimeout(() => {
+                    statusEl.textContent = '마커를 카메라에 비춰보세요';
+                    statusEl.style.color = '';
+                    statusEl.style.fontWeight = '';
+                }, 3000);
+            }
+            
+            alert('🎉 버튼 클릭 테스트 성공!\n이제 민원실 경로 버튼을 눌러보세요.');
+        }
     </script>
 </body>
 </html>

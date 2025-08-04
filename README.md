@@ -1,6 +1,6 @@
-# 🎯 AR 민원안내 시스템
+# 🎯 AR 실내 네비게이션 시스템
 
-QR 코드 한 번 스캔으로 시민이 관공서에서 길을 찾을 수 있는 WebAR 시스템입니다.
+QR 코드 한 번 스캔으로 방문자가 공공기관에서 길을 찾을 수 있는 WebAR 시스템입니다.
 
 ## 🚀 주요 기능
 
@@ -19,7 +19,7 @@ ar-guide-project/
 │   ├── main-ar.js          # 🎮 AR 로직 (마커 인식, 방향 안내)
 │   └── admin.js            # ⚙️ 관리자 페이지 로직
 ├── data/
-│   └── cheongju.json       # 📊 청주청원경찰서 부서 데이터 (샘플)
+│   └── sample.json         # 📊 샘플 기관 부서 데이터
 ├── manage/
 │   └── manage.html         # 🛠️ 관리자 페이지 (로컬 실행용)
 ├── markers/
@@ -43,9 +43,9 @@ ar-guide-project/
    ```
 
 2. **기관 정보 입력**
-   - 기관명: 청주청원경찰서
+   - 기관명: 예) ○○시청, ○○경찰서 등
    - 주소, 전화번호 등 입력
-   - 파일명: `cheongju` (영문)
+   - 파일명: `sample` (영문)
 
 3. **부서 정보 등록**
    - 부서명, 위치 설명, 층수, 구역 등 입력
@@ -57,12 +57,12 @@ ar-guide-project/
    - "JSON 복사" 버튼으로 클립보드에 복사
    - `data/{기관명}.json` 파일로 저장
 
-### 👥 시민용 (AR 길찾기)
+### 👥 방문자용 (AR 길찾기)
 
 1. **QR 코드 스캔**
    ```
    QR 생성 URL: 
-   https://your-domain.com/?office=cheongju
+   https://your-domain.com/?office=sample
    ```
 
 2. **AR 사용**
@@ -124,7 +124,7 @@ ar-guide-project/
 
 3. **QR 코드 생성**
    ```
-   URL: https://your-username.github.io/ar-guide/?office=cheongju
+   URL: https://your-username.github.io/ar-guide/?office=sample
    ```
 
 ### Firebase Hosting 배포
@@ -210,4 +210,4 @@ npx http-server -p 8000
 
 ---
 
-**Made with ❤️ for better public services**
+**Made with ❤️ for better navigation experience**

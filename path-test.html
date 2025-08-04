@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AR 경로 라인 테스트</title>
+    
+    <!-- AR.js 라이브러리 -->
+    <script src="https://aframe.io/releases/1.4.0/aframe.min.js"></script>
+    <script src="https://raw.githack.com/AR-js-org/AR.js/master/aframe/build/aframe-ar.js"></script>
+    
+    <style>
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #000;
+        }
+        
+        .controls {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+        }
+        
+        .controls button {
+            margin: 5px;
+            padding: 10px 15px;
+            background: #007AFF;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        .info {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.9);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <!-- 컨트롤 패널 -->
+    <div class="controls">
+        <h3>🧪 AR 경로 라인 테스트</h3>
+        <button onclick="showPath('민원실')">민원실 경로</button>
+        <button onclick="showPath('교통과')">교통과 경로</button>
+        <button onclick="showPath('수사과')">수사과 경로</button>
+        <button onclick="clearPath()">경로 지우기</button>
+        <br>
+        <button onclick="simulateWalk()">걷기 시뮬레이션</button>
+    </div>
+    
+    <!-- 정보 패널 -->
+    <div class="info">
+        <p id="status">마커를 카메라에 비춰보세요</p>
+        <p><small>마커가 없다면 위의 버튼들로 시뮬레이션 가능</small></p>
+    </div>
+
+    <!-- AR Scene -->
+    <a-scene
+        vr-mode-ui="enabled: false"
+        renderer="logarithmicDepthBuffer: true"
+        embedded
+        arjs="trackingMethod: best; sourceType: webcam; debugUIEnabled: false;"
+    >
+        <!-- AR 마커 -->
+        <a-marker
+            id="main-marker"
+            preset="hiro"
+            smooth="true"
+            smoothCount="10"
+            smoothTolerance=".01"
+            smoothThreshold="5"
+        >
+            <!-- 시작점 표시 -->
+            <a-cylinder
+                id="start-point"
+                position="0 0.1 0"
+                radius="0.3"
+                height="0.2"
+                color="#00FF00"
+                animation="property: rotation; to: 0 360 0; loop: true; dur: 2000"
+            ></a-cylinder>
+            
+            <a-text
+                value="🚪 출발점"
+                position="0 1.5 0"
+                align="center"
+                color="#00FF00"
+                scale="1.2 1.2 1.2"
+            ></a-text>
+            
+            <!-- 경로 라인들이 동적으로 추가될 그룹 -->
+            <a-entity id="path-group"></a-entity>
+            
+            <!-- 목적지들 -->
+            <a-entity id="destinations"></a-entity>
+            
+        </a-marker>
+        
+        <!-- 카메라 -->
+        <a-entity camera></a-entity>
+    </a-scene>
+
+    <script>
+        // 건물 내 위치 데이터 (마커 기준 상대 좌표)
+        const buildingMap = {
+            '민원실': {
+                path: [
+                    {x: 0, y: 0, z: 0, description: "출발점"},
+                    {x: 0, y: 0, z: 3, description: "직진 3m"},
+                    {x: -2, y: 0, z: 3, description: "좌회전"},
+                    {x: -2, y: 0, z: 6, description: "직진 3m"},
+                    {x: -5, y: 0, z: 6, description: "민원실 도착"}
+                ],
+                color: "#FF6B35"
+            },
+            
+            '교통과': {
+                path: [
+                    {x: 0, y: 0, z: 0, description: "출발점"},
+                    {x: 0, y: 0, z: 2, description: "직진 2m"},
+                    {x: 3, y: 0, z: 2, description: "우회전"},
+                    {x: 3, y: 0, z: 5, description: "직진 3m"},
+                    {x: 6, y: 0, z: 5, description: "교통과 도착"}
+                ],
+                color: "#007AFF"
+            },
+            
+            '수사과': {
+                path: [
+                    {x: 0, y: 0, z: 0, description: "출발점"},
+                    {x: 0, y: 0, z: 8, description: "엘리베이터까지 직진"},
+                    {x: 0, y: 3, z: 8, description: "2층으로 올라감"},
+                    {x: 2, y: 3, z: 8, description: "수사과 도착"}
+                ],
+                color: "#34C759"
+            }
+        };
+        
+        let currentPath = null;
+        let walkingAnimation = null;
+        
+        /**
+         * 경로 표시 함수
+         */
+        function showPath(destination) {
+            clearPath();
+            
+            const pathData = buildingMap[destination];
+            if (!pathData) return;
+            
+            currentPath = destination;
+            const pathGroup = document.querySelector('#path-group');
+            const statusEl = document.getElementById('status');
+            
+            statusEl.textContent = `${destination}로 가는 길을 표시합니다`;
+            
+            // 경로 라인 생성
+            for (let i = 0; i < pathData.path.length - 1; i++) {
+                const start = pathData.path[i];
+                const end = pathData.path[i + 1];
+                
+                createPathLine(start, end, pathData.color, i);
+                createWaypoint(end, i + 1, pathData.color);
+            }
+            
+            // 목적지 표시
+            const finalPoint = pathData.path[pathData.path.length - 1];
+            createDestination(finalPoint, destination, pathData.color);
+            
+            console.log(`✅ ${destination} 경로 생성 완료`);
+        }
+        
+        /**
+         * 경로 라인 생성
+         */
+        function createPathLine(start, end, color, index) {
+            const pathGroup = document.querySelector('#path-group');
+            
+            // 라인 엔티티 생성
+            const line = document.createElement('a-entity');
+            line.setAttribute('id', `path-line-${index}`);
+            
+            // 라인 지오메트리 생성
+            const geometry = new THREE.BufferGeometry();
+            const vertices = new Float32Array([
+                start.x, start.y + 0.05, start.z,  // 시작점 (바닥에서 약간 위)
+                end.x, end.y + 0.05, end.z         // 끝점
+            ]);
+            
+            geometry.setAttribute('position', new THREE.BufferAttribute(vertices, 3));
+            
+            // 라인 머티리얼
+            const material = new THREE.LineBasicMaterial({
+                color: color,
+                linewidth: 5,
+                transparent: true,
+                opacity: 0.8
+            });
+            
+            // 라인 메쉬 생성
+            const lineMesh = new THREE.Line(geometry, material);
+            line.setObject3D('mesh', lineMesh);
+            
+            // 애니메이션 효과
+            line.setAttribute('animation', 
+                'property: scale; to: 1.1 1.1 1.1; ' +
+                'direction: alternate; loop: true; dur: 1000; ' +
+                `delay: ${index * 200}`
+            );
+            
+            pathGroup.appendChild(line);
+        }
+        
+        /**
+         * 경로점 표시
+         */
+        function createWaypoint(point, index, color) {
+            const pathGroup = document.querySelector('#path-group');
+            
+            // 경로점 마커
+            const waypoint = document.createElement('a-cylinder');
+            waypoint.setAttribute('position', `${point.x} 0.1 ${point.z}`);
+            waypoint.setAttribute('radius', '0.15');
+            waypoint.setAttribute('height', '0.2');
+            waypoint.setAttribute('color', color);
+            waypoint.setAttribute('opacity', '0.7');
+            waypoint.setAttribute('animation', 
+                'property: position; to: ' + point.x + ' 0.3 ' + point.z + '; ' +
+                'direction: alternate; loop: true; dur: 1500; ' +
+                `delay: ${index * 300}`
+            );
+            
+            // 경로점 번호
+            const label = document.createElement('a-text');
+            label.setAttribute('value', index.toString());
+            label.setAttribute('position', `${point.x} 0.5 ${point.z}`);
+            label.setAttribute('align', 'center');
+            label.setAttribute('color', 'white');
+            label.setAttribute('scale', '0.8 0.8 0.8');
+            
+            pathGroup.appendChild(waypoint);
+            pathGroup.appendChild(label);
+        }
+        
+        /**
+         * 목적지 표시
+         */
+        function createDestination(point, name, color) {
+            const destinations = document.querySelector('#destinations');
+            
+            // 목적지 건물
+            const building = document.createElement('a-box');
+            building.setAttribute('position', `${point.x} 0.5 ${point.z}`);
+            building.setAttribute('scale', '0.8 1 0.8');
+            building.setAttribute('color', color);
+            building.setAttribute('animation', 
+                'property: rotation; to: 0 360 0; loop: true; dur: 3000'
+            );
+            
+            // 목적지 이름
+            const nameLabel = document.createElement('a-text');
+            nameLabel.setAttribute('value', `🎯 ${name}`);
+            nameLabel.setAttribute('position', `${point.x} 1.5 ${point.z}`);
+            nameLabel.setAttribute('align', 'center');
+            nameLabel.setAttribute('color', color);
+            nameLabel.setAttribute('scale', '1.2 1.2 1.2');
+            
+            destinations.appendChild(building);
+            destinations.appendChild(nameLabel);
+        }
+        
+        /**
+         * 경로 지우기
+         */
+        function clearPath() {
+            const pathGroup = document.querySelector('#path-group');
+            const destinations = document.querySelector('#destinations');
+            
+            pathGroup.innerHTML = '';
+            destinations.innerHTML = '';
+            
+            currentPath = null;
+            
+            document.getElementById('status').textContent = '경로가 지워졌습니다';
+        }
+        
+        /**
+         * 걷기 시뮬레이션
+         */
+        function simulateWalk() {
+            if (!currentPath) {
+                alert('먼저 목적지를 선택해주세요!');
+                return;
+            }
+            
+            const pathData = buildingMap[currentPath];
+            const walker = document.createElement('a-sphere');
+            walker.setAttribute('id', 'walker');
+            walker.setAttribute('radius', '0.1');
+            walker.setAttribute('color', '#FFFF00');
+            walker.setAttribute('position', '0 0.2 0');
+            
+            document.querySelector('#path-group').appendChild(walker);
+            
+            // 경로를 따라 이동 애니메이션
+            let animationString = '';
+            pathData.path.forEach((point, index) => {
+                if (index > 0) {
+                    animationString += `${point.x} 0.2 ${point.z}; `;
+                }
+            });
+            
+            walker.setAttribute('animation', 
+                `property: position; to: ${animationString}; ` +
+                'dur: 5000; loop: false'
+            );
+            
+            document.getElementById('status').textContent = `${currentPath}로 이동 중...`;
+            
+            // 5초 후 도착 메시지
+            setTimeout(() => {
+                document.getElementById('status').textContent = `🎉 ${currentPath} 도착!`;
+                walker.remove();
+            }, 5000);
+        }
+        
+        // AR 마커 이벤트
+        document.querySelector('#main-marker').addEventListener('markerFound', () => {
+            document.getElementById('status').textContent = '마커 인식됨! 위의 버튼으로 경로를 선택하세요';
+        });
+        
+        document.querySelector('#main-marker').addEventListener('markerLost', () => {
+            document.getElementById('status').textContent = '마커를 다시 카메라에 비춰주세요';
+        });
+        
+        console.log('🧪 AR 경로 라인 테스트 시스템 준비 완료');
+    </script>
+</body>
+</html>

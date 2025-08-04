@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AR 민원안내 시스템</title>
+    
+    <!-- AR.js 라이브러리 -->
+    <script src="https://aframe.io/releases/1.4.0/aframe.min.js"></script>
+    <script src="https://raw.githack.com/AR-js-org/AR.js/master/aframe/build/aframe-ar.js"></script>
+    
+    <style>
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #000;
+            overflow: hidden;
+        }
+        
+        .ui-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1000;
+            pointer-events: none;
+        }
+        
+        .instruction-panel {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            text-align: center;
+            pointer-events: auto;
+        }
+        
+        .department-list {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 20px;
+            max-width: 90vw;
+            pointer-events: auto;
+            display: none;
+        }
+        
+        .department-button {
+            display: block;
+            width: 100%;
+            margin: 10px 0;
+            padding: 15px;
+            background: #007AFF;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .department-button:hover {
+            background: #0056D3;
+            transform: translateY(-2px);
+        }
+        
+        .loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            text-align: center;
+        }
+        
+        .marker-detected {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 120, 255, 0.9);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- AR Scene -->
+    <a-scene
+        vr-mode-ui="enabled: false"
+        renderer="logarithmicDepthBuffer: true"
+        embedded
+        arjs="trackingMethod: best; sourceType: webcam; debugUIEnabled: false;"
+    >
+        <!-- AR 마커 설정 -->
+        <a-marker
+            id="main-marker"
+            preset="hiro"
+            smooth="true"
+            smoothCount="10"
+            smoothTolerance=".01"
+            smoothThreshold="5"
+        >
+            <!-- 출입증 태그 안내 텍스트 -->
+            <a-text
+                id="tag-instruction"
+                value="📋 여기서 출입증을 태그하세요!"
+                position="0 1.5 0"
+                align="center"
+                color="#FF6B35"
+                scale="1.5 1.5 1.5"
+                animation="property: rotation; to: 0 360 0; loop: true; dur: 10000"
+            ></a-text>
+            
+            <!-- 방향 화살표들이 동적으로 추가될 그룹 -->
+            <a-entity id="direction-group"></a-entity>
+            
+            <!-- 기본 좌표계 표시 (개발용) -->
+            <a-box 
+                position="0 0.5 0" 
+                material="color: red; opacity: 0.7" 
+                scale="0.1 1 0.1"
+            ></a-box>
+        </a-marker>
+        
+        <!-- 카메라 -->
+        <a-entity camera></a-entity>
+    </a-scene>
+    
+    <!-- UI 오버레이 -->
+    <div class="ui-overlay">
+        <!-- 상단 안내 -->
+        <div class="instruction-panel">
+            <h3>🎯 AR 민원안내 시스템</h3>
+            <p id="instruction-text">출입증 태그기에 카메라를 비춰주세요</p>
+        </div>
+        
+        <!-- 로딩 -->
+        <div class="loading" id="loading">
+            <h3>📱 카메라 준비 중...</h3>
+            <p>잠시만 기다려주세요</p>
+        </div>
+        
+        <!-- 마커 감지됨 -->
+        <div class="marker-detected" id="marker-detected">
+            <h3>✅ 위치 확인됨!</h3>
+            <p>아래에서 원하는 부서를 선택하세요</p>
+        </div>
+        
+        <!-- 부서 선택 패널 -->
+        <div class="department-list" id="department-list">
+            <h3>📍 어디로 가시겠어요?</h3>
+            <div id="department-buttons"></div>
+        </div>
+    </div>
+    
+    <!-- 메인 AR 로직 -->
+    <script src="js/main-ar.js"></script>
+</body>
+</html>

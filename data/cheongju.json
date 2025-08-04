@@ -1,0 +1,165 @@
+{
+  "office": "청주청원경찰서",
+  "description": "청주청원경찰서 민원 안내 시스템",
+  "version": "1.0.0",
+  "departments": [
+    {
+      "id": "civil_affairs",
+      "name": "민원실",
+      "description": "본관 1층 왼쪽 복도 끝",
+      "floor": 1,
+      "section": "left",
+      "buttonText": "민원실 안내받기",
+      "color": "#FF6B35",
+      "services": [
+        "각종 증명서 발급",
+        "분실신고 접수",
+        "진정서 접수"
+      ],
+      "workingHours": {
+        "weekday": "09:00 - 18:00",
+        "weekend": "09:00 - 13:00"
+      },
+      "position": {
+        "direction": "left",
+        "distance": "가까움",
+        "landmarks": ["안내데스크 왼쪽", "화장실 맞은편"]
+      }
+    },
+    {
+      "id": "traffic",
+      "name": "교통과",
+      "description": "본관 1층 오른쪽 복도",
+      "floor": 1,
+      "section": "right",
+      "buttonText": "교통업무 (면허/벌금)",
+      "color": "#007AFF",
+      "services": [
+        "운전면허 업무",
+        "교통벌금 납부",
+        "교통사고 신고"
+      ],
+      "workingHours": {
+        "weekday": "09:00 - 18:00",
+        "weekend": "휴무"
+      },
+      "position": {
+        "direction": "right",
+        "distance": "보통",
+        "landmarks": ["엘리베이터 오른쪽", "자판기 근처"]
+      }
+    },
+    {
+      "id": "detective",
+      "name": "수사과",
+      "description": "본관 2층 엘리베이터 앞",
+      "floor": 2,
+      "section": "center",
+      "buttonText": "수사 관련 업무",
+      "color": "#34C759",
+      "services": [
+        "고발/고소 접수",
+        "사건 조회",
+        "수사 상담"
+      ],
+      "workingHours": {
+        "weekday": "09:00 - 18:00",
+        "weekend": "응급시만"
+      },
+      "position": {
+        "direction": "up",
+        "distance": "멀음",
+        "landmarks": ["엘리베이터 이용", "2층 중앙"]
+      }
+    },
+    {
+      "id": "security",
+      "name": "경비과",
+      "description": "본관 2층 오른쪽 끝",
+      "floor": 2,
+      "section": "right",
+      "buttonText": "경비/보안 업무",
+      "color": "#FF9500",
+      "services": [
+        "보안업체 신고",
+        "경비 관련 민원",
+        "시설 보안 상담"
+      ],
+      "workingHours": {
+        "weekday": "09:00 - 18:00",
+        "weekend": "휴무"
+      },
+      "position": {
+        "direction": "up-right",
+        "distance": "멀음",
+        "landmarks": ["엘리베이터 → 오른쪽", "복도 끝"]
+      }
+    },
+    {
+      "id": "community",
+      "name": "지역경찰과",
+      "description": "별관 1층 (주차장 건너편)",
+      "floor": 1,
+      "section": "annex",
+      "buttonText": "지역 치안 업무",
+      "color": "#AF52DE",
+      "services": [
+        "지역 순찰 신청",
+        "방범 상담",
+        "생활 안전 신고"
+      ],
+      "workingHours": {
+        "weekday": "09:00 - 18:00",
+        "weekend": "09:00 - 13:00"
+      },
+      "position": {
+        "direction": "back",
+        "distance": "멀음",
+        "landmarks": ["건물 밖으로", "주차장 건너편 별관"]
+      }
+    },
+    {
+      "id": "entrance_tag",
+      "name": "출입증 발급기",
+      "description": "바로 여기입니다!",
+      "floor": 1,
+      "section": "entrance",
+      "buttonText": "출입증 태그하기",
+      "color": "#FF3B30",
+      "services": [
+        "방문증 발급",
+        "출입 등록"
+      ],
+      "workingHours": {
+        "weekday": "24시간",
+        "weekend": "24시간"
+      },
+      "position": {
+        "direction": "here",
+        "distance": "바로 여기",
+        "landmarks": ["현재 위치"]
+      }
+    }
+  ],
+  "markers": {
+    "main": {
+      "id": "entrance_tag_marker",
+      "name": "출입증 태그기 마커",
+      "type": "hiro",
+      "position": "본관 1층 입구",
+      "departments": ["civil_affairs", "traffic", "detective", "security", "community", "entrance_tag"]
+    }
+  },
+  "building_info": {
+    "name": "청주청원경찰서",
+    "address": "충청북도 청주시 청원구 오창읍 중심상업로 7",
+    "phone": "043-201-1112",
+    "parking": "정문 앞 무료주차장 이용 가능",
+    "accessibility": "휠체어 접근 가능, 엘리베이터 운영"
+  },
+  "emergency": {
+    "fire": "119",
+    "police": "112",
+    "main_desk": "043-201-1112"
+  }
+}

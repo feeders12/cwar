@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AR 시스템 테스트</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #f5f5f7;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        
+        .test-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 2px solid #e5e5e7;
+            border-radius: 8px;
+        }
+        
+        .test-section h3 {
+            color: #007AFF;
+            margin-bottom: 15px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            background: #007AFF;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .btn:hover {
+            background: #0056D3;
+        }
+        
+        .btn-success {
+            background: #34C759;
+        }
+        
+        .btn-danger {
+            background: #FF3B30;
+        }
+        
+        .marker-image {
+            max-width: 200px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+        }
+        
+        .status {
+            padding: 10px;
+            border-radius: 6px;
+            margin-top: 10px;
+        }
+        
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 AR 민원안내 시스템 테스트</h1>
+        <p>개발 및 배포 전 테스트용 페이지입니다.</p>
+        
+        <!-- 1. 파일 구조 테스트 -->
+        <div class="test-section">
+            <h3>📁 1. 파일 구조 확인</h3>
+            <p>필요한 파일들이 모두 존재하는지 확인합니다.</p>
+            <button class="btn" onclick="testFileStructure()">파일 구조 테스트</button>
+            <div id="file-test-result" class="status" style="display: none;"></div>
+        </div>
+        
+        <!-- 2. JSON 데이터 테스트 -->
+        <div class="test-section">
+            <h3>📊 2. JSON 데이터 로드 테스트</h3>
+            <p>부서 데이터가 올바르게 로드되는지 확인합니다.</p>
+            <button class="btn" onclick="testJSONData()">JSON 데이터 테스트</button>
+            <div id="json-test-result" class="status" style="display: none;"></div>
+        </div>
+        
+        <!-- 3. AR 기능 테스트 -->
+        <div class="test-section">
+            <h3>🎯 3. AR 기능 테스트</h3>
+            <p>실제 AR 페이지를 열어서 마커 없이 시뮬레이션 테스트합니다.</p>
+            <button class="btn btn-success" onclick="openARPage()">AR 페이지 열기</button>
+            <button class="btn" onclick="simulateMarker()">마커 시뮬레이션</button>
+        </div>
+        
+        <!-- 4. 관리자 페이지 테스트 -->
+        <div class="test-section">
+            <h3>⚙️ 4. 관리자 페이지 테스트</h3>
+            <p>부서 정보 입력 및 JSON 생성 기능을 테스트합니다.</p>
+            <button class="btn btn-success" onclick="openAdminPage()">관리자 페이지 열기</button>
+        </div>
+        
+        <!-- 5. 마커 확인 -->
+        <div class="test-section">
+            <h3>🎯 5. AR 마커 확인</h3>
+            <p>출입증 태그기에 부착할 마커 이미지입니다. A4에 인쇄해서 사용하세요.</p>
+            <img src="markers/hiro.png" alt="Hiro AR 마커" class="marker-image" onerror="this.style.display='none'; document.getElementById('marker-error').style.display='block';">
+            <div id="marker-error" style="display: none; color: #FF3B30;">❌ 마커 이미지를 불러올 수 없습니다.</div>
+            <br><br>
+            <button class="btn" onclick="downloadMarker()">마커 다운로드</button>
+            <button class="btn btn-danger" onclick="printMarker()">마커 인쇄</button>
+        </div>
+        
+        <!-- 6. QR 코드 생성 -->
+        <div class="test-section">
+            <h3>📱 6. QR 코드 생성</h3>
+            <p>시민들이 스캔할 QR 코드를 생성합니다.</p>
+            <input type="text" id="qr-url" placeholder="https://your-domain.com" style="width: 300px; padding: 8px; margin-right: 10px;">
+            <button class="btn" onclick="generateQR()">QR 코드 생성</button>
+            <div id="qr-result" style="margin-top: 10px;"></div>
+        </div>
+        
+        <!-- 결과 요약 -->
+        <div class="test-section">
+            <h3>📋 테스트 결과 요약</h3>
+            <div id="test-summary">
+                <p>아직 테스트를 실행하지 않았습니다. 위의 버튼들을 클릭해서 각 기능을 테스트해보세요.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let testResults = {
+            fileStructure: null,
+            jsonData: null,
+            arFunction: null,
+            adminPage: null
+        };
+
+        async function testFileStructure() {
+            const fileTestResult = document.getElementById('file-test-result');
+            fileTestResult.style.display = 'block';
+            fileTestResult.innerHTML = '테스트 중...';
+            
+            const requiredFiles = [
+                'index.html',
+                'js/main-ar.js',
+                'js/admin.js',
+                'data/cheongju.json',
+                'manage/manage.html'
+            ];
+            
+            let results = [];
+            let allPassed = true;
+            
+            for (const file of requiredFiles) {
+                try {
+                    const response = await fetch(file, { method: 'HEAD' });
+                    if (response.ok) {
+                        results.push(`✅ ${file}`);
+                    } else {
+                        results.push(`❌ ${file} (404)`);
+                        allPassed = false;
+                    }
+                } catch (error) {
+                    results.push(`❌ ${file} (에러)`);
+                    allPassed = false;
+                }
+            }
+            
+            fileTestResult.className = `status ${allPassed ? 'success' : 'error'}`;
+            fileTestResult.innerHTML = results.join('<br>');
+            testResults.fileStructure = allPassed;
+            updateSummary();
+        }
+
+        async function testJSONData() {
+            const jsonTestResult = document.getElementById('json-test-result');
+            jsonTestResult.style.display = 'block';
+            jsonTestResult.innerHTML = '테스트 중...';
+            
+            try {
+                const response = await fetch('data/cheongju.json');
+                if (!response.ok) throw new Error('파일 로드 실패');
+                
+                const data = await response.json();
+                
+                // 필수 필드 검증
+                const requiredFields = ['office', 'departments'];
+                const missingFields = requiredFields.filter(field => !data[field]);
+                
+                if (missingFields.length > 0) {
+                    throw new Error(`필수 필드 누락: ${missingFields.join(', ')}`);
+                }
+                
+                if (!Array.isArray(data.departments) || data.departments.length === 0) {
+                    throw new Error('부서 데이터가 없습니다');
+                }
+                
+                jsonTestResult.className = 'status success';
+                jsonTestResult.innerHTML = `✅ JSON 데이터 유효<br>기관: ${data.office}<br>부서 수: ${data.departments.length}개`;
+                testResults.jsonData = true;
+                
+            } catch (error) {
+                jsonTestResult.className = 'status error';
+                jsonTestResult.innerHTML = `❌ JSON 테스트 실패: ${error.message}`;
+                testResults.jsonData = false;
+            }
+            
+            updateSummary();
+        }
+
+        function openARPage() {
+            const newWindow = window.open('index.html?office=cheongju', '_blank');
+            if (newWindow) {
+                alert('AR 페이지가 새 창에서 열렸습니다. 카메라 권한을 허용하고 테스트해보세요.');
+                testResults.arFunction = true;
+            } else {
+                alert('팝업이 차단되었습니다. 팝업 허용 후 다시 시도해주세요.');
+                testResults.arFunction = false;
+            }
+            updateSummary();
+        }
+
+        function openAdminPage() {
+            const newWindow = window.open('manage/manage.html', '_blank');
+            if (newWindow) {
+                alert('관리자 페이지가 새 창에서 열렸습니다. 부서 정보를 입력해보세요.');
+                testResults.adminPage = true;
+            } else {
+                alert('팝업이 차단되었습니다. 팝업 허용 후 다시 시도해주세요.');
+                testResults.adminPage = false;
+            }
+            updateSummary();
+        }
+
+        function simulateMarker() {
+            alert('AR 페이지에서 브라우저 콘솔을 열고 다음 명령어를 실행하세요:\\n\\nARDebug.simulateMarkerFound();');
+        }
+
+        function downloadMarker() {
+            const link = document.createElement('a');
+            link.href = 'markers/hiro.png';
+            link.download = 'ar-marker.png';
+            link.click();
+        }
+
+        function printMarker() {
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <html>
+                <head><title>AR 마커 인쇄</title></head>
+                <body style="text-align: center; padding: 50px;">
+                    <h2>AR 민원안내 시스템 마커</h2>
+                    <p>이 마커를 A4 용지에 인쇄하고 코팅하여 출입증 태그기 근처에 부착하세요.</p>
+                    <img src="markers/hiro.png" style="width: 300px; height: 300px; border: 2px solid #000;">
+                    <p style="margin-top: 20px;">
+                        <strong>설치 안내:</strong><br>
+                        1. A4 용지에 인쇄 (마커 크기 최소 5cm x 5cm)<br>
+                        2. 코팅 처리 (선택사항)<br>
+                        3. 출입증 태그기 근처 벽면에 부착<br>
+                        4. 조명이 밝은 곳에 설치
+                    </p>
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+            printWindow.print();
+        }
+
+        function generateQR() {
+            const url = document.getElementById('qr-url').value || window.location.origin;
+            const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(url + '/?office=cheongju')}`;
+            
+            document.getElementById('qr-result').innerHTML = `
+                <img src="${qrUrl}" alt="QR 코드" style="border: 1px solid #ddd;">
+                <p>URL: ${url}/?office=cheongju</p>
+            `;
+        }
+
+        function updateSummary() {
+            const summary = document.getElementById('test-summary');
+            const total = Object.keys(testResults).length;
+            const passed = Object.values(testResults).filter(result => result === true).length;
+            const failed = Object.values(testResults).filter(result => result === false).length;
+            const notTested = total - passed - failed;
+
+            summary.innerHTML = `
+                <p><strong>테스트 진행 상황:</strong></p>
+                <p>✅ 통과: ${passed}개 | ❌ 실패: ${failed}개 | ⏸️ 미실행: ${notTested}개</p>
+                ${passed === total ? '<p style="color: #34C759; font-weight: bold;">🎉 모든 테스트 통과! 시스템 배포 준비 완료</p>' : ''}
+                ${failed > 0 ? '<p style="color: #FF3B30; font-weight: bold;">⚠️ 실패한 테스트가 있습니다. 확인이 필요합니다.</p>' : ''}
+            `;
+        }
+
+        // 페이지 로드시 기본 URL 설정
+        window.addEventListener('load', () => {
+            document.getElementById('qr-url').value = window.location.origin;
+        });
+    </script>
+</body>
+</html>

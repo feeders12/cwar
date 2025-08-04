@@ -1,0 +1,43 @@
+# 개발 환경
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# 로그 파일
+*.log
+npm-debug.log*
+
+# 임시 파일
+*.tmp
+*.temp
+*~
+
+# 백업 파일
+*.bak
+*.backup
+
+# OS 생성 파일
+.DS_Store?
+ehthumbs.db
+Icon?
+
+# 개발용 파일 (선택사항)
+# test.html
+# markers/
+
+# Node.js (나중에 빌드 시스템 추가시)
+node_modules/
+package-lock.json
+
+# Python 캐시 (로컬 서버 실행시)
+__pycache__/
+*.pyc
+*.pyo
+
+# 환경 설정
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
